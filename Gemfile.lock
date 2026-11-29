@@ -184,9 +184,9 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    webmock (3.42.0)
+    webmock (4.0.0)
       addressable (>= 2.8.0)
-      crack (>= 0.3.2)
+      crack (>= 0.4.6)
       hashdiff (>= 0.4.0, < 2.0.0)
 
 PLATFORMS
@@ -216,7 +216,7 @@ DEPENDENCIES
   sibit!
   simplecov (~> 1.0)
   simplecov-cobertura (~> 4.0)
-  webmock (~> 3.23)
+  webmock (~> 4.0)
 
 BUNDLED WITH
    2.5.16
