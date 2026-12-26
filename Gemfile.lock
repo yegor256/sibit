@@ -110,8 +110,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    prism (2.3.0-arm64-darwin)
-    prism (2.3.0-x86_64-linux-gnu)
+    prism (2.3.0)
     public_suffix (7.1.0)
     qbash (0.8.4)
       backtrace (> 0)
@@ -130,7 +129,7 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    regexp_parser (2.13.4)
+    regexp_parser (2.14.0)
     retriable (3.8.0)
     retriable_proxy (1.0.2)
       retriable (>= 2.0, < 4.0)
@@ -158,7 +157,7 @@ GEM
     rubocop-elegant (0.8.0)
       lint_roller (~> 1.1)
       rubocop (~> 1.75)
-    rubocop-minitest (0.41.0)
+    rubocop-minitest (0.42.0)
       lint_roller (~> 1.1)
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.38.0, < 2.0)
