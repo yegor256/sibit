@@ -45,6 +45,39 @@ class TestSibit < Minitest::Test
     assert_in_delta(5160.04, price, 0.001, price)
   end
 
+  def test_accepts_provider_array
+    assert_equal(4_000, Sibit.new(api: [Sibit::Fake.new]).price('USD'))
+  end
+
+  def test_tries_provider_array_in_order
+    calls = []
+    first = Object.new
+    first.define_singleton_method(:price) do |currency|
+      calls << currency
+      raise(Sibit::Error, 'unavailable')
+    end
+    second = Sibit::Fake.new
+    assert_equal(4_000, Sibit.new(api: [first, second]).price('USD'))
+    assert_equal(['USD'], calls)
+  end
+
+  def test_reports_empty_provider_array
+    assert_raises(Sibit::Error) { Sibit.new(api: []).price('USD') }
+  end
+
+  def test_preserves_single_provider
+    assert_equal(4_000, Sibit.new(api: Sibit::Fake.new).price('USD'))
+  end
+
+  def test_preserves_basic_object_provider
+    provider = Class.new(BasicObject) do
+      def price(_currency)
+        42
+      end
+    end.new
+    assert_equal(42, Sibit.new(api: provider).price('USD'))
+  end
+
   def test_generate_key
     pkey = Sibit.new(api: Sibit::Fake.new).generate
     refute_nil(pkey)
