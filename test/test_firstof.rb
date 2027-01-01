@@ -42,4 +42,26 @@ class TestFirstOf < Minitest::Test
       sibit.latest
     end
   end
+
+  def test_basic_object_failure_uses_provider_position
+    error =
+      assert_raises(Sibit::Error) do
+        Sibit::FirstOf.new([broken], verbose: true).price
+      end
+    assert_includes(error.message, 'API positions: 1')
+  end
+
+  def test_tries_next_after_basic_object_failure
+    assert_equal(4_000, Sibit::FirstOf.new([broken, Sibit::Fake.new], verbose: true).price)
+  end
+
+  private
+
+  def broken
+    Class.new(BasicObject) do
+      def price(_currency)
+        ::Kernel.raise(::Sibit::Error, 'unavailable')
+      end
+    end.new
+  end
 end

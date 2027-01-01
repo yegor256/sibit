@@ -87,8 +87,8 @@ class Sibit::FirstOf
     errors = []
     done = false
     result = nil
-    @list.each do |api|
-      @log.debug("Calling #{api.class.name}##{method}()...")
+    @list.each_with_index do |api, idx|
+      @log.debug("Calling API #{idx + 1}##{method}()...")
       begin
         result = yield(api)
         done = true
@@ -97,7 +97,7 @@ class Sibit::FirstOf
         nil
       rescue Sibit::Error => e
         errors << e
-        @log.debug("The API #{api.class.name} failed at #{method}(): #{e.message}") if @verbose
+        @log.debug("The API #{idx + 1} failed at #{method}(): #{e.message}") if @verbose
       end
     end
     unless done
@@ -105,7 +105,7 @@ class Sibit::FirstOf
       raise(
         Sibit::Error,
         "No APIs out of #{@list.length} managed to succeed at #{method}(): " \
-        "#{@list.map { |a| a.class.name }.join(', ')}"
+        "API positions: #{(1..@list.length).to_a.join(', ')}"
       )
     end
     result

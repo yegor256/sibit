@@ -56,9 +56,11 @@ class TestSibit < Minitest::Test
       calls << currency
       raise(Sibit::Error, 'unavailable')
     end
-    second = Sibit::Fake.new
+    second = Object.new
+    second.define_singleton_method(:price) do |currency|
+      calls == ['USD'] && currency == 'USD' ? 4_000 : 0
+    end
     assert_equal(4_000, Sibit.new(api: [first, second]).price('USD'))
-    assert_equal(['USD'], calls)
   end
 
   def test_reports_empty_provider_array
@@ -76,6 +78,15 @@ class TestSibit < Minitest::Test
       end
     end.new
     assert_equal(42, Sibit.new(api: provider).price('USD'))
+  end
+
+  def test_accepts_basic_object_provider_in_array
+    provider = Class.new(BasicObject) do
+      def price(_currency)
+        42
+      end
+    end.new
+    assert_equal(42, Sibit.new(api: [provider]).price('USD'))
   end
 
   def test_generate_key
