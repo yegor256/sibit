@@ -8,6 +8,7 @@ require 'loog'
 require_relative 'sibit/base58'
 require_relative 'sibit/blockchain'
 require_relative 'sibit/coins'
+require_relative 'sibit/firstof'
 require_relative 'sibit/key'
 require_relative 'sibit/script'
 require_relative 'sibit/tx'
@@ -41,7 +42,13 @@ class Sibit
   # one of them succeeds.
   def initialize(log: Loog::NULL, api: Sibit::Blockchain.new(log: log))
     @log = log
-    @api = api
+    @api =
+      case api
+      when Array
+        Sibit::FirstOf.new(api, log: log)
+      else
+        api
+      end
   end
 
   # Current price of 1 BTC in USD (or another currency), float returned.
