@@ -173,4 +173,38 @@ class TestBin < Minitest::Test
       'dont report the proxy credentials'
     )
   end
+
+  def test_fees_keeps_cents_for_fake_api
+    assert_equal(
+      [
+        'S: 3000sat / $0.12',
+        'M: 11250sat / $0.45',
+        'L: 25000sat / $1.00',
+        'XL: 50000sat / $2.00'
+      ].join("\n"),
+      qbash('bin/sibit fees --api=fake').strip
+    )
+  end
+
+  def test_fees_keeps_cents_for_fractional_price
+    stub_request(:get, 'https://blockchain.info/ticker').to_return(body: '{"USD":{"15m":12345.67}}')
+    stub_request(:get, 'https://api.blockchain.info/mempool/fees')
+      .to_return(body: '{"regular":36,"priority":100,"limits":{"max":200}}')
+    lines = []
+    logger = Object.new
+    logger.define_singleton_method(:debug) { |msg| msg }
+    logger.define_singleton_method(:info) { |msg| lines << msg }
+    bin = Sibit::Bin.new(['fees', '--api=blockchain'])
+    bin.define_singleton_method(:log) { logger }
+    bin.invoke_command(Sibit::Bin.commands['fees'])
+    assert_equal(
+      [
+        'S: 3000sat / $0.37',
+        'M: 9000sat / $1.11',
+        'L: 25000sat / $3.09',
+        'XL: 50000sat / $6.17'
+      ].join("\n"),
+      lines.join("\n")
+    )
+  end
 end
