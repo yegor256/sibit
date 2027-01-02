@@ -47,6 +47,31 @@ class TestBech32 < Minitest::Test
     assert_raises(Sibit::Error) { bech.witness }
   end
 
+  def test_rejects_mixed_case
+    %w[
+      bC1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+      Bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+      BC1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+      bc1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4
+      bc1Qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+      BC1Qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+    ].each do |addr|
+      assert_raises(Sibit::Error, "mixed-case address #{addr} must be rejected") do
+        Sibit::Bech32.new(addr).witness
+      end
+    end
+  end
+
+  def test_rejects_empty_address
+    bech = Sibit::Bech32.new('')
+    assert_raises(Sibit::Error) { bech.witness }
+  end
+
+  def test_rejects_short_address
+    bech = Sibit::Bech32.new('bc1abc')
+    assert_raises(Sibit::Error) { bech.witness }
+  end
+
   def test_encodes_witness_to_mainnet_address
     assert_equal(
       'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
