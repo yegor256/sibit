@@ -61,6 +61,9 @@ class Sibit
     end
 
     def initialize(addr)
+      unless addr == addr.downcase || addr == addr.upcase
+        raise(Sibit::Error, "Mixed-case Bech32 address '#{addr}'")
+      end
       @addr = addr.downcase
     end
 

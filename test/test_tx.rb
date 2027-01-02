@@ -346,4 +346,27 @@ class TestTx < Minitest::Test
       'a regtest Bech32 address must build a witness script on regtest'
     )
   end
+
+  def test_accepts_uppercase_segwit
+    tx = Sibit::Tx.new
+    tx.add_output(10_000, 'BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4')
+    assert(
+      tx.outputs[0].script_hex.start_with?('0014'),
+      'an uppercase Bech32 address must build a witness script'
+    )
+  end
+
+  def test_rejects_mixed_segwit
+    %w[
+      bC1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+      BC1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+      bc1Qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4
+    ].each do |addr|
+      tx = Sibit::Tx.new
+      tx.add_output(10_000, addr)
+      assert_raises(Sibit::Error, "a mixed-case Bech32 address #{addr} cannot build a script") do
+        tx.outputs[0].script_hex
+      end
+    end
+  end
 end
