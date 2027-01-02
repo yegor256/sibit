@@ -61,7 +61,7 @@ class Sibit
       log.info(
         %i[S M L XL].map do |m|
           sat = fees[m] * 250
-          "#{m}: #{sat}sat / $#{format('%<usd>.02f', usd: (sat * sibit.price / 100_000_000))}"
+          "#{m}: #{sat}sat / $#{format('%<usd>.02f', usd: (sat * sibit.price / 100_000_000.0))}"
         end.join("\n")
       )
     end
